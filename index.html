@@ -1,12 +1,18 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Prato na medida</title>
+<title>Calculadora de calorias e receitas saudáveis | Prato na medida</title>
 <meta name="description" content="Calculadora de calorias grátis, com 559 alimentos, 47 receitas saudáveis com foto, diário alimentar e meta diária. Sem cadastro e sem anúncios.">
 <meta property="og:title" content="Prato na medida: calorias e receitas saudáveis">
 <meta property="og:description" content="Monte o prato, veja as calorias e escolha entre 47 receitas com foto. Grátis e sem cadastro.">
 <meta property="og:locale" content="pt_BR"><meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23ffc528'/%3E%3Ccircle cx='16' cy='16' r='10' fill='%23fff'/%3E%3Cpath d='M16 16V6a10 10 0 0 1 8.7 15z' fill='%23cf2e1b'/%3E%3C/svg%3E">
+<!-- google -->
+<link rel="canonical" href="https://kauamenezes412-beep.github.io/site-de-calorias-e-receitas-saudaveis/">
+<meta property="og:url" content="https://kauamenezes412-beep.github.io/site-de-calorias-e-receitas-saudaveis/">
+<meta property="og:image" content="https://kauamenezes412-beep.github.io/site-de-calorias-e-receitas-saudaveis/fotos/aveia-de-geladeira.webp">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Prato na medida","url":"https://kauamenezes412-beep.github.io/site-de-calorias-e-receitas-saudaveis/","inLanguage":"pt-BR"}</script>
+<!-- /google -->
 <meta name="claude:search" content="Calculadora de calorias em português com diário alimentar, tabela de mais de 550 alimentos e 47 receitas saudáveis com foto. A pessoa fotografa o prato e a IA reconhece os alimentos e estima as calorias. Em cinco abas, monta um prato ilustrado dividido pelas calorias, acompanha o dia, abre receitas com modo de preparo, compara alimentos e calcula a meta diária. Visual amarelo-manga e tomate, com animações. Também: contador de calorias, tabela TACO, diário de dieta.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Lilita+One&display=swap">
 <style>
@@ -221,6 +227,7 @@ mark{background:var(--manga);color:inherit;padding:2px 6px;border-radius:5px;fon
 <label for="rbusca">Buscar por nome ou ingrediente</label><input id="rbusca" type="search" placeholder="frango, banana, lentilha…" autocomplete="off" style="max-width:480px;margin:4px 0 14px">
 <div class="chips" id="filtros" role="group" aria-label="Filtrar receitas"></div>
 <div class="rec" id="rec"></div>
+<p data-paginas style="margin-top:24px"><a href="receitas/" style="color:inherit">Ver todas as receitas em páginas para compartilhar</a></p>
 </section>
 </div>
 
@@ -329,7 +336,7 @@ mark{background:var(--manga);color:inherit;padding:2px 6px;border-radius:5px;fon
 </article>
 </section></div>
 </main>
-<footer class="band"><nav class="pe" aria-label="Privacidade e regras"><a href="#privacidade">Política de privacidade</a><a href="#cookies">Cookies</a><a href="#termos">Termos de uso</a><a href="#perfil">Meu perfil</a></nav><p>Valores por 100 g da Tabela Brasileira de Composição de Alimentos (TACO, 4ª edição, NEPA/Unicamp). Leite líquido, grão-de-bico cozido, quinoa e chia não têm valor completo na TACO e usam valores aproximados de referência (USDA e rótulos). Outros alimentos, como croissant, cookie e iogurte grego, vêm do USDA FoodData Central (SR Legacy), por meio da base da <a href="https://tempolife.app">TempoLife</a>, com licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>, com nomes traduzidos.</p><p class="note">Parte das medidas caseiras vem da Pesquisa de Orçamentos Familiares 2008-2009 do IBGE. Todas são aproximadas; para mais precisão, pese em gramas. Este site informa, não substitui orientação profissional.</p><details><summary>Créditos das fotos</summary><p class="note">Fotos do Flickr, via Open Images, com licença <a href="https://creativecommons.org/licenses/by/2.0/deed.pt-br">CC BY 2.0</a>. Foram recortadas e reduzidas. Mostram pratos iguais ou parecidos com os das receitas.</p><p class="note" id="creds"></p></details></footer>
+<footer class="band"><nav class="pe" aria-label="Privacidade e regras"><a href="#privacidade">Política de privacidade</a><a href="#cookies">Cookies</a><a href="#termos">Termos de uso</a><a href="receitas/" data-paginas>Todas as receitas</a><a href="#perfil">Meu perfil</a></nav><p>Valores por 100 g da Tabela Brasileira de Composição de Alimentos (TACO, 4ª edição, NEPA/Unicamp). Leite líquido, grão-de-bico cozido, quinoa e chia não têm valor completo na TACO e usam valores aproximados de referência (USDA e rótulos). Outros alimentos, como croissant, cookie e iogurte grego, vêm do USDA FoodData Central (SR Legacy), por meio da base da <a href="https://tempolife.app">TempoLife</a>, com licença <a href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">CC BY 4.0</a>, com nomes traduzidos.</p><p class="note">Parte das medidas caseiras vem da Pesquisa de Orçamentos Familiares 2008-2009 do IBGE. Todas são aproximadas; para mais precisão, pese em gramas. Este site informa, não substitui orientação profissional.</p><details><summary>Créditos das fotos</summary><p class="note">Fotos do Flickr, via Open Images, com licença <a href="https://creativecommons.org/licenses/by/2.0/deed.pt-br">CC BY 2.0</a>. Foram recortadas e reduzidas. Mostram pratos iguais ou parecidos com os das receitas.</p><p class="note" id="creds"></p></details></footer>
 <div id="aviso" role="status" hidden></div>
 <div id="ciente" role="region" aria-label="Aviso de privacidade" hidden><p>Este site não usa cookies de anúncio. Ele guarda o seu diário para você. <a href="#privacidade">Saiba mais</a></p><button class="pri" id="cok">Entendi</button></div>
 <dialog id="dlg" aria-labelledby="rt"></dialog>
@@ -1401,7 +1408,10 @@ $('papaga').onclick=async()=>{const b=$('papaga'),fimB=t=>{certeza=0;b.disabled=
 function ciente(){$('ciente').hidden=true;try{localStorage.setItem('prato-ciente','1')}catch{}}
 $('cok').onclick=ciente;try{$('ciente').hidden=!!localStorage.getItem('prato-ciente')}catch{}
 $('docs').onclick=e=>{const d=e.target.dataset.doc;if(d)vai(d)};
-$('fotob').hidden=!window.claude;$('fotob').onclick=()=>{limpaCam();cam('inicio')};
+$('fotob').hidden=!window.claude;
+// As páginas de receitas/ não existem na versão aberta dentro do Claude
+if(window.claude)for(const e of document.querySelectorAll('[data-paginas]'))e.hidden=true;
+$('fotob').onclick=()=>{limpaCam();cam('inicio')};
 $('camx').onclick=()=>$('cam').close();$('cam').onclose=limpaCam;
 document.addEventListener('click',e=>{const a=e.target.closest?.('a[href^="#"]');if(!a||a.dataset.aba)return;const t=a.getAttribute('href').slice(1);if(!ABAS.includes(t)&&!DOCS.includes(t))return;e.preventDefault();for(const d of document.querySelectorAll('dialog[open]'))d.close();vai(t)});
 veste();
