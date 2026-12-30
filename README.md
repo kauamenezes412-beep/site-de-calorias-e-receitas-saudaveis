@@ -2,7 +2,11 @@
 
 **Prato na medida**: calculadora de calorias com diário, tabela de 559 alimentos, 47 receitas com foto e leitura do prato por foto com IA.
 
-O site é o arquivo `index.html` mais as pastas `fotos/` e `receitas/`. Precisam ficar juntos.
+O site é o arquivo `index.html` mais `palco.js`, `three.min.js` e as pastas `fotos/` e `receitas/`. Precisam ficar juntos.
+
+## Prato em 3D
+
+O `palco.js` monta o prato, as luzes e os alimentos em 3D, com a biblioteca three.js r128 (`three.min.js`, licença MIT). Tudo é modelado no código, sem imagens. Se o aparelho não tiver WebGL, o site mostra o prato desenhado.
 
 ## Páginas para o Google
 

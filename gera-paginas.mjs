@@ -39,15 +39,15 @@ ${fonte}
 ${css}
 a{color:inherit;text-underline-offset:4px}
 .topo{display:flex;flex-wrap:wrap;gap:0 16px;align-items:center;padding-block:8px;background:var(--manga)}
-.topo a{padding:10px 0;font-weight:600}.topo a:first-child{font:400 20px "Lilita One",sans-serif;text-decoration:none;margin-right:auto}
+.topo a{padding:10px 0;font-weight:600}.topo a:first-child{font:600 17px var(--tit);text-decoration:none;margin-right:auto}
 .capa{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:18px;display:block}
 .duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(22px,4vw,52px);align-items:start}
 .duas+.duas{margin-top:36px}.intro p{margin-top:14px}h2{font-size:clamp(26px,3vw,34px);margin-bottom:12px}
-.nums{display:flex;flex-wrap:wrap;gap:14px 24px;margin-top:20px}.nums b{display:block;font:400 26px "Lilita One",sans-serif}
+.nums{display:flex;flex-wrap:wrap;gap:14px 24px;margin-top:20px}.nums b{display:block;font:600 20px var(--tit)}
 li{margin-bottom:10px}ul,ol{padding-left:22px;margin:0}
 .bot{display:inline-block;margin-top:22px;padding:12px 20px;border-radius:10px;background:var(--tomate);color:var(--on);font-weight:600;text-decoration:none}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:22px;list-style:none;padding:0;margin:18px 0 0}
-.cards li{margin:0}.cards a{text-decoration:none;display:block}.cards b{display:block;margin-top:10px;font:400 20px/1.1 "Lilita One",sans-serif}
+.cards li{margin:0}.cards a{text-decoration:none;display:block}.cards b{display:block;margin-top:10px;font:600 16px/1.25 var(--tit)}
 .sec{margin-top:44px}
 </style></head><body>
 <nav class="band topo" aria-label="Site"><a href="../">${SITE}</a><a href="../#prato">Calculadora</a><a href="./">Receitas</a></nav>
