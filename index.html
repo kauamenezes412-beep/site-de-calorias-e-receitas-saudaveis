@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prato na medida</title>
+<meta name="claude:search" content="Calculadora de calorias em português com diário alimentar e receitas saudáveis. A pessoa busca alimentos brasileiros, informa a quantidade e vê um prato ilustrado dividido pelas calorias; também calcula a meta diária e abre receitas que sustentam, com ingredientes e modo de preparo. Visual amarelo-manga e tomate. Também: contador de calorias, tabela TACO, diário de dieta.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Lilita+One&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#17130b);--ink:light-dark(#2a1608,#fff3dc);--soft:light-dark(#6b5140,#cdb798);--line:light-dark(#ead9c6,#40341f);--manga:light-dark(#ffc528,#3b2a02);--card:light-dark(#fff,#241c0e);--tomate:light-dark(#cf2e1b,#ff7059);--on:light-dark(#fff,#2a0a04);--tint:light-dark(#fff1c9,#2d230f);--folha:#17472b;--sh:light-dark(#d99b0b,#1d1500)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Lilita One",Figtree,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(32px,4vw,44px)}h3{font-size:22px}
+p{margin:0;max-width:64ch}
+.band{padding-block:clamp(28px,4.5vw,64px);padding-inline:max(16px,calc((100vw - 1240px)/2),4vw)}
+.manga{background:var(--manga)}.folha{background:var(--folha);color:#fff}
+header{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;justify-content:space-between;margin-bottom:22px}
+header b{font:400 24px "Lilita One",sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:0 18px}nav a{color:inherit;font-weight:600;padding:10px 0;text-underline-offset:4px}
+button,input,select{font:inherit;color:inherit;font-size:16px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);padding:8px 12px}
+input,select{width:100%}button{cursor:pointer;font-weight:600}
+.pri{background:var(--tomate);color:var(--on);border-color:transparent}
+.link{background:none;border:0;padding:8px 4px;text-decoration:underline;text-underline-offset:4px}
+:focus-visible{outline:3px solid var(--tomate);outline-offset:2px}.folha :focus-visible{outline-color:#ffc528}
+[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label{display:block;font-weight:600;font-size:15px}label>input,label>select{font-weight:400;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{border-radius:22px;padding:6px 15px}
+.duo{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,3.5vw,52px);align-items:start}
+.prato svg{display:block;width:100%;max-width:540px;margin:auto;height:auto}
+.prato .chips{justify-content:center;margin-bottom:6px}
+.soma{text-align:center}.soma strong{font:400 clamp(40px,6vw,60px)/1 "Lilita One",sans-serif;display:block}
+.painel{background:var(--card);border-radius:18px;padding:clamp(16px,2vw,24px);box-shadow:0 6px 0 var(--sh)}
+.painel h3{margin-bottom:12px}
+#lista{height:252px;overflow-y:auto;margin:10px 0 12px;border-block:1.5px solid var(--line);overscroll-behavior:contain}
+#lista button{display:flex;width:100%;gap:10px;align-items:center;text-align:start;border:0;border-radius:0;border-bottom:1px solid var(--line);background:none;font-weight:500}
+#lista button[aria-pressed=true]{background:var(--tint);color:var(--ink)}
+#lista i{flex:none;width:18px;height:18px;border-radius:50%;border:1px solid #0003}
+#lista span{flex:1}#lista small{font-size:14px;color:var(--soft);white-space:nowrap}
+.qtd{display:grid;grid-template-columns:1fr 1.5fr;gap:10px;margin-bottom:10px}
+.prev{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.prev b{font:400 26px "Lilita One",sans-serif}
+details{margin-top:12px}summary{cursor:pointer;font-weight:600;padding:10px 0}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+.itens{list-style:none;margin:0;padding:0}
+.itens li{display:grid;grid-template-columns:minmax(0,1fr) 88px 5.2em 44px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.itens small{display:block;color:var(--soft);font-size:14px}.itens b{text-align:end;font-variant-numeric:tabular-nums}
+.itens input{padding:6px 8px;text-align:end}.x{padding:0;border:0;background:none;font-size:22px}
+.dia{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:20px}
+.dia div{display:flex;align-items:center;gap:8px}.dia div button{width:44px;padding:0}
+.big{font:400 clamp(54px,9vw,96px)/.95 "Lilita One",sans-serif;color:var(--tomate)}
+.tr{height:18px;border-radius:9px;background:var(--tint);overflow:hidden;display:flex}.tr i{display:block;background:var(--tomate);height:100%}
+.row{display:grid;grid-template-columns:7.2em 1fr 5em;gap:12px;align-items:center;padding:7px 0}.row b{text-align:end;font-variant-numeric:tabular-nums}
+.sem{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:210px;margin-top:14px}
+.sem button{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0;border:0;background:none;font-size:14px;height:100%;gap:4px}
+.sem button i{width:100%;background:var(--manga);border-radius:8px 8px 0 0;min-height:3px}.sem .on i{background:var(--tomate)}
+.note{font-size:14px;color:var(--soft)}.folha .note{color:#d5e6d8}
+.rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:18px;margin-top:20px}
+.rec button{display:grid;grid-template-rows:auto auto 1fr auto;gap:8px;text-align:start;padding:0 0 18px;border-radius:18px;overflow:hidden;font-weight:400;border-color:var(--line)}
+.rec .foto{background:var(--manga);margin-bottom:6px;padding:14px}.rec svg{display:block;width:min(100%,230px);margin:auto}
+.rec button>:not(.foto){margin-inline:18px}.rec h3{text-wrap:balance}.rec strong{font-size:17px}
+dialog{border:0;padding:0;width:min(940px,100%);max-width:100%;max-height:94dvh;margin:auto;border-radius:20px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#1a0d04c0}
+.topo{background:var(--manga);padding-inline-end:70px!important;display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:20px;align-items:center;padding:24px clamp(16px,4vw,36px)}
+.topo svg{width:100%;display:block}.topo p{margin-top:10px}
+.corpo{padding:24px clamp(16px,4vw,36px) 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:28px}
+.corpo ul{list-style:none;padding:0;margin:12px 0}.corpo li{padding:8px 0;border-bottom:1px solid var(--line)}
+.corpo ol{padding-inline-start:1.4em;margin:12px 0}.corpo ol li::marker{font-weight:700;color:var(--tomate)}
+.nums{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:12px}.nums b{display:block;font:400 30px/1.1 "Lilita One",sans-serif}
+.barra{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:end}.barra label{flex:1 1 150px}
+.step{display:flex;align-items:center;gap:10px}.step button{width:44px;padding:0}
+#fecha{position:sticky;top:10px;display:block;margin:10px 10px -54px auto;width:44px;padding:0;font-size:24px;z-index:2}
+.folha input,.folha select,.folha button:not(.pri){background:#0e3420;border-color:#47765a;color:#fff}.folha option{background:#0e3420}
+.folha .pri{background:#ffc528;color:#2a1608}.folha .res{font:400 clamp(44px,7vw,76px)/1 "Lilita One",sans-serif;color:#ffc528}
+#aviso{position:fixed;inset:auto 16px 16px;margin:auto;width:fit-content;max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);border-radius:12px;padding:6px 16px;display:flex;gap:12px;align-items:center;z-index:9}#aviso[hidden]{display:none}#aviso button{background:none;border:0;color:inherit;text-decoration:underline}
+footer{font-size:15px}footer p+p{margin-top:8px}
+@media(max-width:680px){.duo,.corpo{grid-template-columns:minmax(0,1fr)}.topo{grid-template-columns:minmax(0,1fr)}.topo svg{max-width:210px;margin:auto;order:-1}.topo{padding-inline-end:16px!important}.topo h2{font-size:30px}.itens li{grid-template-columns:minmax(0,1fr) 78px 4.6em 36px;gap:8px}.prato svg{max-width:400px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<section class="band manga">
+<header><b>Prato na medida</b><nav><a href="#dia">Meu dia</a><a href="#receitas">Receitas</a><a href="#meta">Minha meta</a></nav></header>
+<div class="duo">
+<div class="prato">
+<h1>Quantas calorias tem no seu prato?</h1>
+<div class="chips" id="refs" style="margin-top:18px" role="group" aria-label="Refeição"></div>
+<div id="prato"></div>
+<div class="soma" id="soma" aria-live="polite"></div>
+</div>
+<div>
+<div class="painel">
+<h3>Coloque um alimento</h3>
+<label for="busca">Buscar na tabela</label><input id="busca" type="search" placeholder="arroz, ovo, banana…" autocomplete="off">
+<label for="cat" style="margin-top:8px">Grupo</label><select id="cat"></select>
+<div id="lista" role="group" aria-label="Alimentos"></div>
+<div class="qtd"><label>Quantidade<input id="qt" inputmode="decimal" autocomplete="off"></label><label>Medida<select id="un"></select></label></div>
+<div class="prev"><div><b id="pk"></b><div class="note" id="pm"></div></div><button class="pri" id="add">Pôr no prato</button></div>
+<details id="novo"><summary>Não achou? Cadastre pelo rótulo</summary>
+<form id="fnovo"><label>Nome<input id="nn" maxlength="60" required></label>
+<p class="note" style="margin:8px 0">Valores por 100 g</p>
+<div class="g3"><label>Calorias<input id="nk" inputmode="decimal" required></label><label>Proteína (g)<input id="np" inputmode="decimal"></label><label>Carboidrato (g)<input id="nc" inputmode="decimal"></label><label>Gordura (g)<input id="nf" inputmode="decimal"></label><label>Fibra (g)<input id="ni" inputmode="decimal"></label><button class="pri">Cadastrar</button></div></form></details>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band" id="dia">
+<div class="dia"><h2>Meu dia</h2><div><button id="ant" aria-label="Dia anterior">‹</button><b id="qual"></b><button id="prox" aria-label="Próximo dia">›</button></div></div>
+<div class="duo">
+<div><div class="big" id="tot"></div><p id="resta" style="margin:8px 0 12px"></p><div class="tr" id="barra"></div>
+<div id="porref" style="margin:18px 0"></div><h3>Nutrientes do dia</h3><div id="mac" class="nums" style="margin-top:12px"></div>
+<h3 style="margin-top:32px">Últimos 7 dias</h3><div class="sem" id="sem"></div></div>
+<div><h3 id="tref"></h3><ul class="itens" id="itens"></ul>
+</div>
+</div>
+<p class="note" id="onde" style="margin-top:20px"></p>
+</section>
+
+<section class="band" id="receitas" style="background:var(--tint)">
+<h2>Receitas que sustentam</h2>
+<p style="margin:10px 0 18px">Cada uma capricha na proteína, na fibra ou nas duas: são os nutrientes que mais ajudam a segurar a fome até a próxima refeição.</p>
+<div class="chips" id="filtros" role="group" aria-label="Filtrar receitas"></div>
+<div class="rec" id="rec"></div>
+</section>
+
+<section class="band folha" id="meta">
+<div class="duo">
+<div><h2>Quanto comer por dia?</h2>
+<p style="margin:12px 0 20px">Uma estimativa a partir do seu corpo e da sua rotina. Seus dados ficam só nesta tela; apenas a meta é guardada.</p>
+<div class="g3" id="fmeta" style="grid-template-columns:1fr 1fr"><label>Sexo<select id="sx"><option value="">Escolha</option><option value="f">Feminino</option><option value="m">Masculino</option></select></label>
+<label>Idade<input id="id" inputmode="numeric" placeholder="anos"></label><label>Peso<input id="ps" inputmode="decimal" placeholder="kg"></label><label>Altura<input id="al" inputmode="numeric" placeholder="cm"></label>
+<label style="grid-column:1/-1">Rotina<select id="at"><option value="1.2">Quase não me exercito</option><option value="1.375">Exercício leve, 1 a 3 dias por semana</option><option value="1.55">Exercício moderado, 3 a 5 dias</option><option value="1.725">Exercício intenso, 6 a 7 dias</option></select></label>
+<label style="grid-column:1/-1">Objetivo<select id="ob"><option value="1">Manter o peso</option><option value=".85">Emagrecer aos poucos</option><option value="1.1">Ganhar massa</option></select></label></div></div>
+<div><div id="res" aria-live="polite"></div>
+<div style="margin-top:22px;max-width:360px"><label for="mm">Já tem uma meta? Digite em kcal</label><div style="display:flex;gap:8px;margin-top:4px"><input id="mm" inputmode="numeric"><button id="smm" style="flex:none">Salvar</button></div></div>
+<p class="note" style="margin-top:20px">Cálculo pela fórmula de Mifflin-St Jeor, válida para adultos. Não serve para gestantes, quem amamenta, menores de 18 anos ou quem tem doença ou transtorno alimentar: nesses casos, a meta deve vir de médico ou nutricionista.</p></div>
+</div>
+</section>
+<footer class="band"><p>Valores por 100 g da Tabela Brasileira de Composição de Alimentos (TACO, 4ª edição, NEPA/Unicamp). Leite líquido, grão-de-bico cozido, quinoa e chia não têm valor completo na TACO e usam valores aproximados de referência (USDA e rótulos).</p><p class="note">As medidas caseiras são aproximadas; para mais precisão, pese em gramas. Este site informa, não substitui orientação profissional.</p></footer>
+<div id="aviso" role="status" hidden></div>
+<dialog id="dlg" aria-labelledby="rt"></dialog>
+<script>
+{
+// [id, nome, grupo, medida, gramas da medida, cor, textura, kcal, proteína, carboidrato, gordura, fibra] por 100 g
+const FOODS=[
+["3","Arroz branco cozido","Grãos e massas","colher de servir",45,"#f6f0df","g",128,2.5,28.1,0.2,1.6],
+["1","Arroz integral cozido","Grãos e massas","colher de servir",45,"#c99a5b","g",124,2.6,25.8,1.0,2.7],
+["561","Feijão carioca cozido","Grãos e massas","concha",86,"#a5623a","g",76,4.8,13.6,0.5,8.5],
+["567","Feijão preto cozido","Grãos e massas","concha",86,"#3a2430","g",77,4.5,14.0,0.5,8.4],
+["563","Feijão-fradinho cozido","Grãos e massas","concha",86,"#d9b98a","g",78,5.1,13.5,0.6,7.5],
+["577","Lentilha cozida","Grãos e massas","concha",86,"#8a7a3c","g",93,6.3,16.3,0.5,7.9],
+["u1","Grão-de-bico cozido","Grãos e massas","concha",80,"#e2b45e","g",164,8.9,27.4,2.6,7.6],
+["u2","Quinoa cozida","Grãos e massas","colher de servir",45,"#e6d3a3","p",120,4.4,21.3,1.9,2.8],
+["7","Aveia em flocos","Grãos e massas","colher de sopa",15,"#e3c896","p",394,13.9,66.6,8.5,9.1],
+["40","Macarrão cru","Grãos e massas","porção",80,"#f2d36b","s",371,10.0,77.9,1.3,2.9],
+["542","Macarrão à bolonhesa","Grãos e massas","prato",300,"#d4572e","s",120,4.9,22.5,0.9,0.8],
+["22","Flocão de milho (cuscuz) seco","Grãos e massas","xícara",80,"#f7c12f","p",363,6.9,80.4,1.2,1.8],
+["533","Cuscuz de milho cozido","Grãos e massas","fatia",135,"#f7c12f","p",113,2.2,25.3,0.7,2.1],
+["45","Milho verde em conserva","Grãos e massas","colher de sopa",24,"#fbd02e","g",98,3.2,17.1,2.4,4.6],
+["560","Ervilha em conserva","Grãos e massas","colher de sopa",27,"#8fb04a","g",74,4.6,13.4,0.4,5.1],
+["578","Lentilha crua","Grãos e massas","xícara",190,"#8a7a3c","g",339,23.2,62.0,0.8,16.9],
+["52","Pão de forma integral","Pães e lanches","fatia",25,"#b67a42","p",253,9.4,49.9,3.7,6.9],
+["53","Pão francês","Pães e lanches","unidade",50,"#e0a458","p",300,8.0,58.6,3.1,2.3],
+["140","Pão de queijo","Pães e lanches","unidade",40,"#f0c86a","c",363,5.1,34.2,24.6,0.6],
+["551","Tapioca com manteiga","Pães e lanches","unidade",70,"#fbf6e8","p",348,0.1,63.6,10.9,0.0],
+["13","Biscoito cream cracker","Pães e lanches","unidade",7,"#e8c07c","c",432,10.1,68.7,14.4,2.5],
+["61","Pipoca com óleo","Pães e lanches","xícara",10,"#fff3cf","c",448,9.9,70.3,15.9,14.3],
+["386","Coxinha de frango frita","Pães e lanches","unidade",80,"#d58a3a","c",283,9.6,34.5,11.8,5.0],
+["58","Pastel de queijo frito","Pães e lanches","unidade",75,"#e8b04e","p",422,8.7,48.1,22.7,0.9],
+["417","Hambúrguer bovino grelhado","Pães e lanches","unidade",80,"#6e3b26","s",210,13.2,11.3,12.4,0],
+["410","Peito de frango grelhado","Carnes, peixes e ovos","filé",100,"#efc98a","s",159,32.0,0.0,2.5,0],
+["408","Peito de frango cozido","Carnes, peixes e ovos","xícara desfiado",120,"#f3dcb8","s",163,31.5,0.0,3.2,0],
+["409","Peito de frango cru","Carnes, peixes e ovos","filé",120,"#f2b9a5","s",119,21.5,0.0,3.0,0],
+["413","Sobrecoxa sem pele assada","Carnes, peixes e ovos","unidade",65,"#c97b3d","s",233,29.2,0.0,12.0,0],
+["377","Patinho grelhado","Carnes, peixes e ovos","bife",100,"#7a3f2b","s",219,35.9,0.0,7.3,0],
+["376","Patinho moído cru","Carnes, peixes e ovos","xícara",200,"#8a4530","c",133,21.7,0.0,4.5,0],
+["346","Contrafilé grelhado sem gordura","Carnes, peixes e ovos","bife",100,"#6f3826","s",194,35.9,0.0,4.5,0],
+["381","Picanha grelhada com gordura","Carnes, peixes e ovos","fatia",100,"#7d3a2a","s",289,26.4,0.0,19.5,0],
+["432","Lombo de porco assado","Carnes, peixes e ovos","fatia",80,"#d9a074","s",210,35.7,0.0,6.4,0],
+["423","Linguiça de porco grelhada","Carnes, peixes e ovos","gomo",60,"#a8432c","r",296,23.2,0.0,21.9,0],
+["439","Presunto sem gordura","Carnes, peixes e ovos","fatia",15,"#f0a3a0","s",94,14.3,2.1,2.7,0],
+["302","Filé de merluza cru","Carnes, peixes e ovos","filé",120,"#f6e6d8","s",89,16.6,0.0,2.0,0],
+["301","Filé de merluza assado","Carnes, peixes e ovos","filé",100,"#f4e2c6","s",122,26.6,0.0,0.9,0],
+["317","Salmão grelhado sem pele","Carnes, peixes e ovos","filé",100,"#f58a5b","s",243,26.1,0.0,14.5,0],
+["277","Atum em óleo (lata)","Carnes, peixes e ovos","lata drenada",120,"#cf9d86","s",166,26.2,0.0,6.0,0],
+["319","Sardinha em óleo (lata)","Carnes, peixes e ovos","unidade",42,"#8f9aa0","s",285,15.9,0.0,24.0,0],
+["488","Ovo cozido","Carnes, peixes e ovos","unidade",50,"#ffb81f","o",146,13.3,0.6,9.5,0],
+["489","Ovo cru","Carnes, peixes e ovos","unidade",50,"#ffb81f","o",143,13.0,1.6,8.9,0],
+["490","Ovo frito","Carnes, peixes e ovos","unidade",50,"#ffb81f","o",240,15.6,1.2,18.6,0],
+["484","Omelete de queijo","Carnes, peixes e ovos","unidade",100,"#ffd04a","p",268,15.6,0.4,22.0,0],
+["584","Tofu","Carnes, peixes e ovos","fatia",50,"#fbf3e2","c",64,6.6,2.1,4.0,0.8],
+["88","Batata-doce cozida","Legumes e verduras","fatia média",70,"#e58a4b","r",77,0.6,18.4,0.1,2.2],
+["89","Batata-doce crua","Legumes e verduras","unidade",200,"#d97a4a","r",118,1.3,28.2,0.1,2.6],
+["91","Batata inglesa cozida","Legumes e verduras","unidade",140,"#f5dc86","c",52,1.2,11.9,0.0,1.3],
+["93","Batata frita","Legumes e verduras","porção",100,"#f3b83a","c",267,5.0,35.6,13.1,8.1],
+["92","Batata inglesa crua","Legumes e verduras","unidade",150,"#f0d98c","c",64,1.8,14.7,0.0,1.2],
+["129","Mandioca cozida","Legumes e verduras","pedaço",100,"#fbeec4","c",125,0.6,30.1,0.3,1.6],
+["126","Inhame cru","Legumes e verduras","unidade",120,"#efe6d8","c",97,2.1,23.2,0.2,1.7],
+["64","Abóbora cabotiá cozida","Legumes e verduras","pedaço",60,"#f28c1e","c",48,1.4,10.8,0.7,2.5],
+["65","Abóbora cabotiá crua","Legumes e verduras","xícara em cubos",130,"#f28c1e","c",39,1.7,8.4,0.5,2.2],
+["100","Brócolis cozido","Legumes e verduras","ramo",60,"#3f8a3a","l",25,2.1,4.4,0.5,3.4],
+["101","Brócolis cru","Legumes e verduras","xícara",70,"#3f8a3a","l",25,3.6,4.0,0.3,2.9],
+["118","Couve-flor cozida","Legumes e verduras","ramo",60,"#f7f1de","l",19,1.2,3.9,0.3,2.1],
+["115","Couve crua","Legumes e verduras","folha",20,"#2f7a3c","l",27,2.9,4.3,0.5,3.1],
+["116","Couve refogada","Legumes e verduras","colher de servir",42,"#256a34","l",90,1.7,8.7,6.6,5.7],
+["119","Espinafre cru","Legumes e verduras","xícara",30,"#2d7d43","l",16,2.0,2.6,0.2,2.1],
+["78","Alface crespa","Legumes e verduras","folha",10,"#8cc152","l",11,1.3,1.7,0.2,1.8],
+["152","Rúcula","Legumes e verduras","xícara",20,"#4b9a45","l",13,1.8,2.2,0.1,1.7],
+["149","Repolho cru","Legumes e verduras","xícara",70,"#cfe3a1","l",17,0.9,3.9,0.1,1.9],
+["110","Cenoura crua","Legumes e verduras","unidade",100,"#f5802a","r",34,1.3,7.7,0.2,3.2],
+["109","Cenoura cozida","Legumes e verduras","colher de sopa",25,"#f5802a","r",30,0.8,6.7,0.2,2.6],
+["97","Beterraba cozida","Legumes e verduras","fatia",20,"#a51f4b","r",32,1.3,7.2,0.1,1.9],
+["157","Tomate","Legumes e verduras","unidade",100,"#e5372c","r",15,1.1,3.1,0.2,1.2],
+["160","Purê de tomate (passata)","Legumes e verduras","xícara",240,"#d8351f","q",28,1.4,6.9,0.0,1.0],
+["142","Pepino","Legumes e verduras","xícara",100,"#a9d18e","r",10,0.9,2.0,0.0,1.1],
+["145","Pimentão vermelho","Legumes e verduras","unidade",130,"#d92b23","c",23,1.0,5.5,0.1,1.6],
+["70","Abobrinha cozida","Legumes e verduras","xícara",130,"#b9d27a","r",15,1.1,3.0,0.2,1.6],
+["71","Abobrinha crua","Legumes e verduras","unidade",200,"#a9cb6a","r",19,1.1,4.3,0.1,1.4],
+["107","Cebola","Legumes e verduras","unidade",100,"#e9d3e6","r",39,1.7,8.9,0.1,2.2],
+["82","Alho","Legumes e verduras","dente",4,"#f7f0e0","c",113,7.0,23.9,0.2,4.3],
+["162","Vagem crua","Legumes e verduras","xícara",100,"#5da345","c",25,1.8,5.3,0.2,2.4],
+["147","Quiabo cru","Legumes e verduras","unidade",10,"#6aa84f","r",30,1.9,6.4,0.3,4.6],
+["182","Banana-prata","Frutas","unidade",70,"#fbe08a","r",98,1.3,26.0,0.1,2.0],
+["179","Banana-nanica","Frutas","unidade",90,"#fbe08a","r",92,1.4,23.8,0.1,1.9],
+["222","Maçã fuji","Frutas","unidade",130,"#e34b3e","c",56,0.3,15.2,0.0,1.3],
+["226","Mamão papaia","Frutas","metade",150,"#ff8a4a","c",40,0.5,10.4,0.1,1.0],
+["229","Manga palmer","Frutas","xícara",165,"#ffb32c","c",72,0.4,19.4,0.2,1.6],
+["163","Abacate","Frutas","colher de sopa",45,"#b8cc5a","c",96,1.2,6.0,8.4,6.3],
+["164","Abacaxi","Frutas","fatia",80,"#ffe066","c",48,0.9,12.3,0.1,1.0],
+["214","Laranja-pera","Frutas","unidade",140,"#ff9a1f","r",37,1.0,8.9,0.1,0.8],
+["239","Morango","Frutas","unidade",12,"#e8303a","r",30,0.9,6.8,0.3,1.7],
+["235","Melancia","Frutas","fatia",200,"#f2505a","c",33,0.9,8.1,0.0,0.1],
+["236","Melão","Frutas","fatia",100,"#e9f0a8","c",29,0.7,7.5,0.0,0.3],
+["200","Goiaba vermelha","Frutas","unidade",170,"#f36f7d","r",54,1.1,13.0,0.4,6.2],
+["256","Uva itália","Frutas","unidade",8,"#c5d86d","r",53,0.7,13.6,0.2,0.9],
+["207","Kiwi","Frutas","unidade",75,"#8dbb3c","r",51,1.3,11.5,0.6,2.7],
+["242","Pera","Frutas","unidade",130,"#d3dc72","c",61,0.2,16.1,0.2,3.0],
+["251","Mexerica poncã","Frutas","unidade",135,"#ff9326","r",38,0.8,9.6,0.1,0.9],
+["168","Açaí (polpa pura)","Frutas","polpa",100,"#4b2145","q",58,0.8,6.2,3.9,2.6],
+["220","Limão-taiti","Frutas","unidade",60,"#a8d13b","r",32,0.9,11.1,0.1,1.2],
+["u3","Leite integral","Leites e queijos","copo",200,"#fdfbf4","q",61,3.2,4.8,3.3,0],
+["u4","Leite desnatado","Leites e queijos","copo",200,"#fdfbf4","q",34,3.4,5,0.1,0],
+["448","Iogurte natural","Leites e queijos","pote",170,"#fffaf0","q",51,4.1,1.9,3.0,0],
+["449","Iogurte natural desnatado","Leites e queijos","pote",170,"#fffaf0","q",41,3.8,5.8,0.3,0],
+["461","Queijo minas frescal","Leites e queijos","fatia",30,"#fff8e2","c",264,17.4,3.2,20.2,0],
+["463","Queijo muçarela","Leites e queijos","fatia",20,"#ffe9a0","c",330,22.6,3.0,25.2,0],
+["467","Queijo prato","Leites e queijos","fatia",20,"#ffd65c","c",360,22.7,1.9,29.1,0],
+["469","Ricota","Leites e queijos","fatia",35,"#fffaf0","c",140,12.6,3.8,8.1,0],
+["464","Queijo parmesão ralado","Leites e queijos","colher de sopa",10,"#f7e0a0","p",453,35.6,1.7,33.5,0],
+["468","Requeijão cremoso","Leites e queijos","colher de sopa",30,"#fff6dc","q",257,9.6,2.4,23.4,0],
+["260","Azeite de oliva","Óleos e sementes","colher de sopa",13,"#c9b52c","q",884,0,0,100.0,0],
+["272","Óleo de soja","Óleos e sementes","colher de sopa",13,"#f3d24a","q",884,0,0,100.0,0],
+["261","Manteiga","Óleos e sementes","colher de chá",5,"#ffe071","q",726,0.4,0.1,82.4,0],
+["524","Maionese","Óleos e sementes","colher de sopa",12,"#fff0bd","q",302,0.6,7.9,30.5,0],
+["558","Amendoim torrado","Óleos e sementes","punhado",30,"#c98b4d","g",606,22.5,18.7,54.0,7.8],
+["588","Castanha-de-caju","Óleos e sementes","punhado",30,"#edcb97","g",570,18.5,29.1,46.3,3.7],
+["589","Castanha-do-pará","Óleos e sementes","unidade",4,"#e8d2ae","g",643,14.5,15.1,63.5,7.9],
+["597","Nozes","Óleos e sementes","unidade",5,"#b98550","c",620,14.0,18.4,59.4,7.2],
+["594","Linhaça","Óleos e sementes","colher de sopa",10,"#8b5a2b","g",495,14.1,43.3,32.3,33.5],
+["u5","Chia","Óleos e sementes","colher de sopa",12,"#54505a","p",486,16.5,42.1,30.7,34.4],
+["494","Açúcar refinado","Doces e bebidas","colher de sopa",12,"#ffffff","p",387,0.3,99.5,0.0,0],
+["507","Mel","Doces e bebidas","colher de sopa",15,"#f0a01e","q",309,0.0,84.0,0.0,0],
+["495","Chocolate ao leite","Doces e bebidas","quadradinho",6,"#6b3a22","c",540,7.2,59.6,30.3,2.2],
+["498","Chocolate meio amargo","Doces e bebidas","quadradinho",6,"#43241a","c",475,4.9,62.4,29.9,4.9],
+["501","Doce de leite","Doces e bebidas","colher de sopa",20,"#b8692e","q",306,5.5,59.5,6.0,0],
+["579","Paçoca","Doces e bebidas","unidade",20,"#d9a866","p",487,16.0,52.4,26.1,7.3],
+["16","Bolo de chocolate","Doces e bebidas","fatia",60,"#5a2f1e","p",410,6.2,54.7,18.5,1.4],
+["471","Café sem açúcar","Doces e bebidas","xícara",50,"#3d2417","q",9,0.7,1.5,0.1,0],
+["217","Suco de laranja natural","Doces e bebidas","copo",200,"#ffa62b","q",36,0.5,8.6,0.1,0.4],
+["480","Refrigerante de cola","Doces e bebidas","lata",350,"#40211a","q",34,0.0,8.7,0.0,0],
+["474","Cerveja pilsen","Doces e bebidas","lata",350,"#f4b92f","q",41,0.6,3.3,0.0,0],
+["478","Água de coco","Doces e bebidas","copo",200,"#eef5ec","q",22,0.0,5.3,0.0,0.1],
+["540","Feijoada","Pratos prontos","concha",225,"#43241f","g",117,8.7,11.6,6.5,5.1],
+["527","Baião de dois","Pratos prontos","colher de servir",60,"#c79a6a","g",136,6.2,20.4,3.2,5.1],
+["538","Estrogonofe de frango","Pratos prontos","concha",120,"#f0a876","q",157,17.6,2.6,8.0,0],
+["553","Vaca atolada","Pratos prontos","concha",120,"#c4803e","c",145,5.1,10.1,9.3,2.3],
+["131","Farofa pronta","Pratos prontos","colher de sopa",15,"#e6b45a","p",406,2.1,80.3,9.1,7.8],
+["545","Salada de maionese","Pratos prontos","colher de servir",60,"#f8e6ae","c",96,1.1,8.9,7.0,2.2]
+];
+// ing: [id do alimento, gramas no total da receita, medida caseira]
+const REC=[
+{id:'aveia-de-geladeira',n:'Aveia de geladeira com banana e chia',r:'Café',t:10,p:1,tg:'v',c:'#e3c896',w:'A chia e a aveia absorvem líquido e viram um creme espesso, que demora mais para sair do estômago.',
+ ing:[['7',40,'4 colheres de sopa rasas'],['u5',12,'1 colher de sopa'],['448',170,'1 pote'],['u4',60,'1/4 de copo'],['182',70,'1 unidade'],['239',60,'5 unidades']],ex:['canela a gosto'],
+ pr:['Num pote com tampa, misture a aveia, a chia, o iogurte e o leite.','Tampe e deixe na geladeira por pelo menos 4 horas, ou de um dia para o outro.','Na hora de comer, mexa bem. Se estiver muito firme, ponha mais um pouco de leite.','Cubra com a banana e o morango em rodelas e polvilhe canela.'],d:'Dura até 2 dias na geladeira, sem as frutas. Os 10 minutos não contam o descanso.'},
+{id:'cuscuz-com-ovo',n:'Cuscuz nordestino com ovo e queijo',r:'Café',t:20,p:1,tg:'v',c:'#f7c12f',w:'O ovo e o queijo trazem a proteína que falta ao cuscuz puro.',
+ ing:[['22',50,'1/2 xícara bem cheia'],['489',100,'2 unidades'],['461',30,'1 fatia'],['157',80,'1 pequeno, picado'],['260',4,'1 colher de chá']],ex:['1/3 de xícara de água','sal e coentro a gosto'],
+ pr:['Misture o flocão com uma pitada de sal e a água. Deixe hidratar por 10 minutos, até ficar úmido e solto.','Ponha água no fundo da cuscuzeira, encaixe a massa sem apertar e cozinhe tampado por 8 a 10 minutos depois que o vapor subir.','Enquanto isso, aqueça o azeite, refogue o tomate por 2 minutos, junte os ovos e mexa até ficarem firmes.','Sirva o cuscuz com os ovos, o queijo em cubos e coentro.'],d:'Sem cuscuzeira, use uma peneira de metal sobre uma panela com água fervente, tampada.'},
+{id:'panqueca-de-banana',n:'Panqueca de banana e aveia',r:'Café',t:15,p:1,tg:'v',c:'#e0ac5c',w:'É doce sem açúcar adicionado, e os dois ovos seguram a manhã.',
+ ing:[['179',90,'1 unidade madura'],['489',100,'2 unidades'],['7',30,'2 colheres de sopa'],['272',3,'1 fio, para untar'],['449',60,'3 colheres de sopa']],ex:['canela a gosto'],
+ pr:['Amasse bem a banana com um garfo.','Junte os ovos, a aveia e a canela e bata até ficar uniforme. Espere 3 minutos para a aveia hidratar.','Unte uma frigideira antiaderente e aqueça em fogo baixo. Faça discos pequenos, que são mais fáceis de virar.','Doure por 2 a 3 minutos de cada lado, até o centro firmar. Sirva com o iogurte.'],d:'Fogo baixo é o segredo: a banana queima rápido.'},
+{id:'frango-batata-doce',n:'Frango grelhado com batata-doce e brócolis',r:'Almoço',t:35,p:2,tg:'',c:'#efc98a',w:'Um filé inteiro de frango por pessoa e fibra vinda de dois legumes.',
+ ing:[['409',300,'2 filés médios'],['89',300,'1 grande e meia'],['101',200,'1 maço pequeno'],['260',13,'1 colher de sopa'],['82',8,'2 dentes'],['220',30,'1/2 unidade, o suco']],ex:['sal, pimenta-do-reino e páprica a gosto'],
+ pr:['Tempere o frango com alho amassado, limão, sal, pimenta e páprica. Deixe na geladeira por 15 minutos.','Corte a batata-doce em rodelas de 1 cm e cozinhe em água fervente por 12 a 15 minutos, até o garfo entrar fácil.','Nos últimos 4 minutos, ponha o brócolis na mesma panela. Escorra tudo.','Aqueça uma frigideira com metade do azeite. Grelhe o frango por 5 a 6 minutos de cada lado, sem mexer, até não haver parte rosada no centro.','Deixe o frango descansar 3 minutos, fatie e sirva com os legumes e o resto do azeite.'],d:'Com termômetro, o centro do frango deve chegar a 74 °C.'},
+{id:'feijao-com-patinho',n:'Panelada de feijão com patinho moído',r:'Almoço',t:35,p:4,tg:'',c:'#8f3d25',w:'Carne magra e feijão juntos rendem proteína e fibra numa panela só.',
+ ing:[['376',400,'400 g'],['561',500,'6 conchas, com pouco caldo'],['160',240,'1 xícara'],['145',130,'1 unidade'],['107',100,'1 unidade'],['45',100,'4 colheres de sopa'],['82',12,'3 dentes'],['260',13,'1 colher de sopa']],ex:['cominho, páprica, sal e cheiro-verde a gosto','1/2 xícara de água'],
+ pr:['Aqueça o azeite numa panela larga e doure a carne em fogo alto, soltando com a colher, por 6 a 8 minutos.','Junte a cebola, o pimentão e o alho picados. Refogue por 5 minutos.','Acrescente cominho e páprica, mexa por 30 segundos e despeje a passata e a água.','Ponha o feijão e o milho. Cozinhe em fogo baixo por 15 minutos, com a panela semitampada, até engrossar.','Acerte o sal e finalize com cheiro-verde.'],d:'Congela bem por até 3 meses, em potes individuais.'},
+{id:'arroz-fradinho-couve',n:'Arroz integral com feijão-fradinho e couve',r:'Almoço',t:25,p:3,tg:'v',c:'#c99a5b',w:'Arroz e feijão se completam na proteína, e o ovo reforça a refeição sem carne.',
+ ing:[['1',400,'9 colheres de servir'],['563',340,'4 conchas, escorrido'],['115',120,'6 folhas'],['488',150,'3 unidades'],['107',100,'1 unidade'],['82',8,'2 dentes'],['260',20,'1 colher e meia de sopa']],ex:['sal e pimenta a gosto'],
+ pr:['Cozinhe os ovos por 10 minutos a partir da fervura. Esfrie em água gelada e descasque.','Enrole as folhas de couve e corte em tiras bem finas.','Refogue a cebola no azeite por 4 minutos, até ficar transparente. Junte o alho e mexa por mais 1 minuto.','Ponha o feijão-fradinho e o arroz já cozidos e mexa até aquecer bem, cerca de 5 minutos.','Acrescente a couve, desligue após 1 minuto e sirva com os ovos cortados ao meio.'],d:'Aproveite arroz e feijão prontos de até 3 dias, guardados na geladeira.'},
+{id:'salada-grao-de-bico',n:'Salada de grão-de-bico com atum',r:'Almoço',t:15,p:2,tg:'',c:'#e2b45e',w:'O grão-de-bico entra no lugar do arroz e traz muito mais fibra.',
+ ing:[['u1',240,'3 conchas, escorrido'],['277',120,'1 lata escorrida'],['157',150,'1 e meio'],['142',100,'1 xícara'],['107',40,'1/2 pequena'],['152',40,'2 xícaras'],['260',13,'1 colher de sopa'],['220',30,'1/2 unidade, o suco']],ex:['sal, pimenta e salsinha a gosto'],
+ pr:['Lave e escorra o grão-de-bico. Escorra bem o óleo do atum.','Pique o tomate e o pepino em cubos. Fatie a cebola fina e deixe 5 minutos em água gelada para suavizar.','Misture o azeite, o limão, o sal e a pimenta no fundo da tigela.','Junte tudo menos a rúcula e misture. Ponha a rúcula na hora de servir.'],d:'Boa para marmita: leve a rúcula separada.'},
+{id:'sopa-de-lentilha',n:'Sopa de lentilha com abóbora',r:'Jantar',t:40,p:4,tg:'v',c:'#cf8d2f',w:'Lentilha é das leguminosas mais ricas em proteína, e o caldo dá volume com poucas calorias.',
+ ing:[['578',250,'1 xícara e 1/3'],['65',400,'3 xícaras em cubos'],['110',100,'1 unidade'],['157',200,'2 unidades'],['107',100,'1 unidade'],['115',60,'3 folhas'],['82',12,'3 dentes'],['260',20,'1 colher e meia de sopa']],ex:['1,5 litro de água','cominho, louro e sal a gosto'],
+ pr:['Lave a lentilha em água corrente e escorra.','Numa panela grande, refogue a cebola e a cenoura picadas no azeite por 5 minutos. Junte o alho e o cominho por 1 minuto.','Acrescente o tomate, a lentilha, a abóbora, o louro e a água. Quando ferver, baixe o fogo.','Cozinhe semitampado por 25 minutos, até a lentilha ficar macia.','Amasse parte da abóbora na panela para engrossar. Junte a couve em tiras, acerte o sal, retire o louro e cozinhe mais 2 minutos.'],d:'Guarde por até 3 dias na geladeira ou congele por até 3 meses.'},
+{id:'merluza-com-legumes',n:'Merluza assada com batata e legumes',r:'Jantar',t:45,p:2,tg:'',c:'#f4e2c6',w:'Peixe magro permite uma porção grande, e a batata cozida ou assada sacia bem.',
+ ing:[['302',360,'3 filés'],['92',300,'2 unidades'],['71',200,'1 unidade'],['157',150,'1 e meio'],['107',80,'1 pequena'],['260',20,'1 colher e meia de sopa'],['220',30,'1/2 unidade, o suco']],ex:['sal, pimenta e orégano a gosto'],
+ pr:['Aqueça o forno a 200 °C. Corte a batata em rodelas finas, de meio centímetro.','Espalhe a batata e a cebola numa assadeira com metade do azeite e sal. Asse por 20 minutos.','Seque os filés com papel e tempere com limão, sal, pimenta e orégano.','Ponha a abobrinha e o tomate em rodelas sobre a batata, os filés por cima e regue com o resto do azeite.','Asse por mais 15 minutos, até o peixe ficar opaco e soltar em lascas.'],d:'Se o peixe for congelado, descongele na geladeira de um dia para o outro.'},
+{id:'omelete-espinafre-ricota',n:'Omelete de espinafre com ricota',r:'Jantar',t:12,p:1,tg:'v',c:'#ffd04a',w:'Fica pronta em minutos e o pão integral completa com fibra.',
+ ing:[['489',150,'3 unidades'],['119',60,'2 xícaras'],['469',50,'1 fatia e meia'],['157',60,'1/2 unidade'],['260',4,'1 colher de chá'],['52',25,'1 fatia']],ex:['sal, pimenta e noz-moscada a gosto'],
+ pr:['Aqueça o azeite numa frigideira antiaderente e murche o espinafre por 1 minuto. Reserve e esprema o excesso de água.','Bata os ovos com sal, pimenta e noz-moscada.','Despeje os ovos na frigideira em fogo médio-baixo. Puxe as bordas para o centro até quase firmar.','Espalhe o espinafre, a ricota esfarelada e o tomate em metade da omelete. Dobre e deixe mais 1 a 2 minutos, até o ovo firmar.','Sirva com o pão tostado.'],d:'Esprema bem o espinafre, senão a omelete solta água.'},
+{id:'iogurte-mamao-linhaca',n:'Iogurte com mamão, aveia e linhaça',r:'Lanche',t:5,p:1,tg:'v',c:'#ff8a4a',w:'A linhaça tem cerca de um terço do peso em fibra.',
+ ing:[['448',170,'1 pote'],['226',150,'1 metade'],['7',15,'1 colher de sopa'],['594',10,'1 colher de sopa'],['597',10,'2 unidades']],ex:[],
+ pr:['Triture a linhaça no liquidificador ou moedor, ou compre já moída: inteira, ela passa quase intacta pela digestão.','Corte o mamão em cubos.','Ponha o iogurte na tigela e cubra com o mamão, a aveia, a linhaça e as nozes picadas.'],d:'Guarde a linhaça moída na geladeira, bem fechada.'},
+{id:'homus-com-palitos',n:'Homus caseiro com palitos de legumes',r:'Lanche',t:15,p:4,tg:'v',c:'#e8c27a',w:'Troca o biscoito por leguminosa e legumes crus, que pedem mais mastigação.',
+ ing:[['u1',320,'4 conchas, escorrido'],['260',26,'2 colheres de sopa'],['220',60,'1 unidade, o suco'],['82',4,'1 dente'],['449',60,'3 colheres de sopa'],['110',300,'3 unidades'],['142',200,'2 xícaras em palitos']],ex:['cominho, páprica e sal a gosto','água, se precisar'],
+ pr:['Lave e escorra o grão-de-bico cozido.','Bata com o limão, o alho, o iogurte, o cominho e o sal até virar uma pasta.','Com o aparelho ligado, junte o azeite em fio. Se ficar grosso, pingue água.','Corte a cenoura e o pepino em palitos e sirva com o homus polvilhado de páprica.'],d:'O homus dura até 4 dias na geladeira. Esta versão usa iogurte no lugar do tahine.'}
+];
+const REFS=['Café','Almoço','Lanche','Jantar'],$=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const nf=(x,d=0)=>(+x||0).toLocaleString('pt-BR',{maximumFractionDigits:d});
+const num=s=>{s=String(s).trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return Number.isFinite(n)?n:NaN};
+const lim=(n,max)=>n>0&&n<=max;
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=s=>{const[a,b,c]=s.split('-');return new Date(a,b-1,c)};
+const mais=(s,n)=>{const d=dt(s);d.setDate(d.getDate()+n);return iso(d)};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const cor=c=>/^#[0-9a-f]{6}$/i.test(c)?c:'#c99a5b';
+const F=Object.fromEntries(FOODS.map(f=>[f[0],f]));
+const exemplo=[['3',90],['561',86],['377',100],['78',30],['157',50],['260',6]].map(([i,g])=>item(F[i],g));
+function item(f,g){return{n:f[1],q:g,u:'g',v:f.slice(7).map(x=>x/100),c:f[5],k:f[6]}}
+const soma=L=>L.reduce((a,e)=>a.map((x,i)=>x+(+e.v[i]||0)*e.q),[0,0,0,0,0]);
+
+// Prato: cada fatia ocupa o ângulo proporcional às suas calorias
+let nclip=0;
+function prato(L,rot=true){
+ const T=soma(L)[0],C=200,R=138,P=(a,r)=>[C+r*Math.sin(a),C-r*Math.cos(a)],pt=(a,r)=>P(a,r).map(x=>x.toFixed(1)).join(' ');
+ let s=7,rnd=()=>(s=(s*16807)%2147483647)/2147483647,a=-.5,out='',lab='';
+ const id='p'+(++nclip);
+ for(const e of T>0?L:[]){
+  const fr=e.v[0]*e.q/T;if(fr<.004)continue;
+  const b=a+fr*2*Math.PI,cheio=fr>.995,cid=id+'_'+(s%99999)+'_'+Math.round(a*1e3),
+  d=cheio?`M${C} ${C-R}a${R} ${R} 0 1 1 -.1 0z`:`M${C} ${C}L${pt(a,R)}A${R} ${R} 0 ${fr>.5?1:0} 1 ${pt(b,R)}z`;
+  let t='';const N=Math.ceil(({g:150,p:260,l:60,c:64,r:46,s:0,q:3,o:0}[e.k]??120)*fr)+2;
+  for(let i=0;i<N;i++){const an=a+rnd()*(b-a),r=R*Math.sqrt(rnd()),[x,y]=P(an,r).map(v=>+v.toFixed(1)),g=Math.round(rnd()*180);
+   if(e.k=='g')t+=`<ellipse cx="${x}" cy="${y+1.5}" rx="8" ry="5" transform="rotate(${g} ${x} ${y})" fill="#0003"/><ellipse cx="${x}" cy="${y}" rx="7.5" ry="4.6" transform="rotate(${g} ${x} ${y})" fill="${cor(e.c)}"/><ellipse cx="${x-1}" cy="${y-1}" rx="3" ry="1.3" transform="rotate(${g} ${x} ${y})" fill="#fff6"/>`;
+   else if(e.k=='p')t+=`<circle cx="${x}" cy="${y}" r="${(1.2+rnd()*2.4).toFixed(1)}" fill="${i%2?'#0002':'#fff6'}"/>`;
+   else if(e.k=='l')t+=`<g transform="translate(${x} ${y}) rotate(${g*2})"><path d="M0-19C15-15 17 5 0 20C-17 5-15-15 0-19" fill="#0003" transform="translate(2 3)"/><path d="M0-19C15-15 17 5 0 20C-17 5-15-15 0-19" fill="${cor(e.c)}"/><path d="M0-19C15-15 17 5 0 20z" fill="#fff3"/><path d="M0-15V19" stroke="#fff7" stroke-width="1.5"/></g>`;
+   else if(e.k=='c')t+=`<g transform="translate(${x} ${y}) rotate(${g})"><rect x="-13" y="-10" width="28" height="25" rx="5" fill="#0003"/><rect x="-14" y="-13" width="28" height="25" rx="5" fill="${cor(e.c)}"/><path d="M-10-9H9" stroke="#fff7" stroke-width="3" stroke-linecap="round"/></g>`;
+   else if(e.k=='r')t+=`<circle cx="${x+2}" cy="${y+3}" r="19" fill="#0003"/><circle cx="${x}" cy="${y}" r="19" fill="${cor(e.c)}"/><circle cx="${x}" cy="${y}" r="14" fill="#fff3"/><path d="M${x-6} ${y}h12M${x} ${y-6}v12" stroke="#0002" stroke-width="2.5" stroke-linecap="round"/>`;
+   else if(e.k=='q')t+=`<ellipse cx="${x}" cy="${y}" rx="26" ry="9" transform="rotate(-30 ${x} ${y})" fill="#fff5"/>`}
+  if(e.k=='s')for(let i=-9;i<12;i++)t+=`<path d="M${i*30} 400L${i*30+260} 0" stroke="#0000002e" stroke-width="9"/><path d="M${i*30+9} 400L${i*30+269} 0" stroke="#fff3" stroke-width="3"/>`;
+  if(e.k=='o'){const m=(a+b)/2,q=cheio?0:R*.62,[x,y]=P(m,q),r=Math.max(9,Math.min(44,cheio?60:q*Math.sin(Math.min(Math.PI/2,(b-a)/2))*.72));t+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${cor(e.c)}"/><ellipse cx="${x-r*.3}" cy="${y-r*.35}" rx="${r*.3}" ry="${r*.18}" fill="#fff9"/>`}
+  out+=`<clipPath id="${cid}"><path d="${d}"/></clipPath><g clip-path="url(#${cid})"><path d="${d}" fill="${e.k=='o'?'#fffdf6':cor(e.c)}"/>${t}</g><path d="${d}" fill="none" stroke="#fffdf8" stroke-width="5" stroke-linejoin="round"/>`;
+  if(rot&&fr>.085){const[x,y]=P((a+b)/2,cheio?0:R*.66),w=e.n.replace(/ \(.*/,'').split(' '),l1=w[0].length<5&&w[1]?w[0]+' '+w[1]:w[0];
+   lab+=`<text x="${x.toFixed(0)}" y="${y.toFixed(0)}">${esc(l1)}<tspan x="${x.toFixed(0)}" dy="15" font-weight="500">${nf(e.v[0]*e.q)} kcal</tspan></text>`}
+  a=b}
+ return`<svg viewBox="0 0 400 400" role="img" aria-label="${T>0?'Prato dividido por calorias: '+esc(L.map(e=>e.n+' '+nf(e.v[0]*e.q)+' kcal').join(', ')):'Prato vazio'}"><circle cx="206" cy="212" r="184" fill="#0000002b"/><circle cx="200" cy="200" r="184" fill="#fffdf8"/><circle cx="200" cy="200" r="178" fill="none" stroke="#cf2e1b" stroke-width="4"/><circle cx="200" cy="200" r="168" fill="none" stroke="#17472b" stroke-width="1.6"/><circle cx="200" cy="200" r="150" fill="#eee4d6"/><circle cx="202" cy="203" r="146" fill="#faf5ec"/>${out}<g font-family="Figtree,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#24130a" stroke="#fffdf8" stroke-width="4.5" stroke-linejoin="round" paint-order="stroke">${lab}</g></svg>`}
+
+// Estado e armazenamento. Tudo que ainda não chegou à conta fica numa fila neste navegador.
+const hoje=()=>iso(new Date()),hh=new Date().getHours();
+const S={day:hoje(),ref:REFS[hh<10?0:hh<15?1:hh<18?2:3],sel:'3',filtro:'Todas',rid:'',por:0};
+let D={},fila={},cols=null,modo='abrindo',erro='';
+try{fila=JSON.parse(localStorage.getItem('prato-fila'))||{}}catch{}
+const dados=()=>{const o={...D};for(const k in fila)fila[k]===null?delete o[k]:o[k]=fila[k];return o};
+let V=dados();
+const ent=()=>Object.entries(V).filter(([k,e])=>k[0]=='e'&&Array.isArray(e.v)).map(([k,e])=>({...e,key:k})).sort((a,b)=>a.at-b.at);
+const alim=()=>[...Object.entries(V).filter(([k,e])=>k[0]=='a'&&Array.isArray(e.f)).map(([k,e])=>[k,...e.f]),...FOODS];
+const acha=i=>F[i]||alim().find(f=>f[0]==i)||F['3'];
+const metaK=()=>+V['m/meta']?.kcal||0;
+const guarda=()=>{try{localStorage.setItem('prato-fila',JSON.stringify(fila))}catch{}};
+function grava(k,v){fila[k]=v;guarda();V=dados();envia();tudo()}
+let indo=false;
+async function envia(){if(!cols||indo)return;indo=true;
+ try{for(let k;(k=Object.keys(fila)[0]);){const v=fila[k],r=cols[k[0]].doc(k.slice(2));
+  if(v===null)await r.delete();else await r.set(v);
+  if(v===null)delete D[k];else D[k]=v;
+  if(fila[k]===v){delete fila[k];guarda()}}
+  erro=''}
+ catch(e){erro='Não consegui salvar na sua conta agora. As mudanças estão guardadas neste navegador.';if(e?.code=='unavailable')setTimeout(envia,15000)}
+ indo=false;V=dados();onde()}
+async function liga(){
+ try{const[db,us]=await Promise.all([window.claude?.use('db'),window.claude?.use('user')]),u=db&&us&&await us.id();
+  if(!u){modo='local';return onde()}
+  const b='data/users/'+u,c={e:db.collection(b),a:db.collection(b+'/lists/alimentos'),m:db.collection(b+'/lists/ajustes')};
+  const lento=setTimeout(()=>{erro='Ainda não consegui abrir o que está salvo na sua conta.';onde()},10000);
+  const ouve=(p,q)=>q.onSnapshot(s=>{for(const k in D)if(k[0]==p)delete D[k];for(const d of s.docs)D[p+'/'+d.id]=d.data();
+   if(!s.metadata.fromCache){clearTimeout(lento);modo='conta';erro='';if(!cols){cols=c;envia()}}V=dados();tudo()},
+   ()=>{clearTimeout(lento);cols=null;modo='local';erro='A conexão com a sua conta caiu. Recarregue a página para tentar de novo.';onde()});
+  ouve('e',c.e.where('day','>=',mais(hoje(),-90)).orderBy('day','desc').limit(1000));ouve('a',c.a.limit(300));ouve('m',c.m.limit(5));
+ }catch{modo='local';onde()}}
+const onde=()=>$('onde').textContent=erro||{abrindo:'Abrindo seu diário…',conta:'Seu diário fica salvo na sua conta e só você vê. Mostra os últimos 90 dias.',local:'Seu diário fica salvo só neste navegador.'}[modo];
+
+let tav;
+function aviso(t,desf){$('aviso').innerHTML=`<span>${esc(t)}</span>${desf?'<button>Desfazer</button>':''}`;$('aviso').hidden=false;
+ if(desf)$('aviso').querySelector('button').onclick=()=>{desf();$('aviso').hidden=true};clearTimeout(tav);tav=setTimeout(()=>$('aviso').hidden=true,6000)}
+function poe(e,ref=S.ref){const k='e/'+uid();grava(k,{...e,day:S.day,ref,at:Date.now()});aviso(`${e.n} em ${ref}`,()=>grava(k,null))}
+
+// Desenho
+function lista(){const q=norm($('busca').value.trim()).split(/\s+/),c=$('cat').value;
+ const L=alim().filter(f=>(!c||f[2]==c)&&q.every(w=>norm(f[1]).includes(w)));
+ $('lista').innerHTML=L.map(f=>`<button data-f="${esc(f[0])}" aria-pressed="${f[0]==S.sel}"><i style="background:${cor(f[5])}"></i><span>${esc(f[1])}</span><small>${nf(f[7])} kcal/100 g</small></button>`).join('')||'<p style="padding:20px 4px">Nada com esse nome. Tente outra palavra ou cadastre pelo rótulo, abaixo.</p>'}
+function medidas(q,u){const f=acha(S.sel);$('un').innerHTML=(f[4]?`<option value="${+f[4]}">${esc(f[3])} (${nf(f[4])} g)</option>`:'')+'<option value="1">gramas</option>';
+ if(u)$('un').value=u;$('qt').value=q??($('un').value=='1'?100:1);previa()}
+const gramas=()=>{const q=num($('qt').value);return lim(q,5000)&&lim(q*$('un').value,5000)?q*$('un').value:0};
+function previa(){const f=acha(S.sel),g=gramas(),s=soma([item(f,g)]);$('pk').textContent=g?nf(s[0])+' kcal':'Quantidade?';
+ $('pm').textContent=g?`${f[1]}, ${nf(g,1)} g: ${nf(s[1],1)} g de proteína, ${nf(s[4],1)} g de fibra`:'Digite um número maior que zero, até 5 kg.'}
+function nome(d){return d==hoje()?'Hoje':d==mais(hoje(),-1)?'Ontem':dt(d).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'})}
+function tudo(){
+ const E=ent(),H=E.filter(e=>e.day==S.day),M=H.filter(e=>e.ref==S.ref),T=soma(H),m=metaK();
+ $('refs').innerHTML=REFS.map(r=>`<button data-r="${r}" aria-pressed="${r==S.ref}">${r}</button>`).join('');
+ $('prato').innerHTML=prato(M.length?M:exemplo);
+ const x=soma(M.length?M:exemplo);
+ $('soma').innerHTML=M.length?`<strong>${nf(x[0])} kcal</strong><span>${S.ref}, ${nome(S.day).toLowerCase()}. Cada fatia mostra de onde vêm as calorias.</span>`
+  :`<strong>${nf(x[0])} kcal</strong><span>Exemplo: um prato feito. Seu ${S.ref=='Café'?'café':S.ref.toLowerCase()} ainda está vazio.</span><br><button class="link" id="usar">Usar este prato</button>`;
+ if($('usar'))$('usar').onclick=()=>{const ks=exemplo.map(()=>'e/'+uid());exemplo.forEach((e,i)=>{fila[ks[i]]={...e,day:S.day,ref:S.ref,at:Date.now()+i}});guarda();V=dados();envia();tudo();aviso('Prato feito em '+S.ref,()=>{ks.forEach(k=>fila[k]=null);guarda();V=dados();envia();tudo()})};
+ $('qual').textContent=nome(S.day);$('prox').disabled=S.day>=hoje();
+ $('tot').textContent=nf(T[0])+' kcal';
+ $('resta').innerHTML=m?(T[0]<=m?`Faltam <b>${nf(m-T[0])} kcal</b> para a sua meta de ${nf(m)}.`:`<b>${nf(T[0]-m)} kcal</b> acima da meta de ${nf(m)}. Um dia só não define nada; olhe a semana.`):'Sem meta definida. <a href="#meta" style="color:inherit">Calcule a sua</a> para comparar.';
+ $('barra').hidden=!m;$('barra').style.display=m?'':'none';$('barra').innerHTML=`<i style="width:${m?Math.min(100,T[0]/m*100):0}%"></i>`;
+ const pr=REFS.map(r=>soma(H.filter(e=>e.ref==r))[0]),mx=Math.max(1,...pr);
+ $('porref').innerHTML=REFS.map((r,i)=>`<div class="row"><span>${r}</span><div class="tr"><i style="width:${pr[i]/mx*100}%"></i></div><b>${nf(pr[i])}</b></div>`).join('');
+ $('mac').innerHTML=['Proteína','Carboidrato','Gordura','Fibra'].map((n,i)=>`<div><b>${nf(T[i+1])} g</b>${n}${i==3?'<div class="note">OMS: 25 g ou mais</div>':''}</div>`).join('');
+ $('tref').textContent=S.ref+', item por item';
+ if(!$('itens').contains(document.activeElement)||document.activeElement.tagName!='INPUT')
+ $('itens').innerHTML=M.map(e=>`<li data-k="${esc(e.key)}"><span>${esc(e.n)}<small>${nf(e.v[1]*e.q,1)} g de proteína</small></span><label style="font-size:13px"><span>${e.u=='g'?'gramas':'porções'}</span><input value="${esc(nf(e.q,2))}" inputmode="decimal" aria-label="Quantidade de ${esc(e.n)}"></label><b>${nf(e.v[0]*e.q)} kcal</b><button class="x" aria-label="Tirar ${esc(e.n)}">×</button></li>`).join('')||'<li style="display:block;padding:18px 0">Nada aqui ainda. Ponha um alimento no prato ou escolha uma receita.</li>';
+ const W=[...Array(7)].map((_,i)=>mais(hoje(),i-6)),ws=W.map(d=>soma(E.filter(e=>e.day==d))[0]),wm=Math.max(1,...ws);
+ $('sem').innerHTML=W.map((d,i)=>`<button data-d="${d}" class="${d==S.day?'on':''}" aria-label="${nome(d)}, ${nf(ws[i])} kcal"><span>${ws[i]?nf(ws[i]):''}</span><i style="height:${ws[i]/wm*70}%"></i><span>${dt(d).toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</span></button>`).join('');
+ onde()}
+
+const pratoRec=(r)=>r.ing.map(([i,g])=>item(F[i],g)),nut=r=>soma(pratoRec(r)).map(x=>x/r.p);
+const FI={Todas:()=>1,Café:r=>r.r=='Café',Almoço:r=>r.r=='Almoço',Lanche:r=>r.r=='Lanche',Jantar:r=>r.r=='Jantar','Sem carne':r=>r.tg=='v','Até 20 min':r=>r.t<=20,'25 g de proteína ou mais':r=>nut(r)[1]>=25};
+function receitas(){$('filtros').innerHTML=Object.keys(FI).map(f=>`<button data-x="${f}" aria-pressed="${f==S.filtro}">${f}</button>`).join('');
+ $('rec').innerHTML=REC.filter(FI[S.filtro]).map(r=>{const n=nut(r);return`<button data-id="${r.id}"><div class="foto">${prato(pratoRec(r),false)}</div><h3>${r.n}</h3><span>${r.r}, ${r.t} min${r.tg?', sem carne':''}</span><span><strong>${nf(n[0])} kcal</strong> por porção<br>${nf(n[1])} g de proteína, ${nf(n[4])} g de fibra</span></button>`}).join('')}
+function abre(id){const r=REC.find(r=>r.id==id);if(!r)return;if(S.rid!=id||!S.por)S.por=r.p;S.rid=id;const n=nut(r),k=S.por/r.p;
+ $('dlg').innerHTML=`<button id="fecha" aria-label="Fechar receita">×</button><div class="topo"><div><h2 id="rt">${r.n}</h2><p>${r.w}</p><p><b>${r.r}, ${r.t} minutos</b></p></div>${prato(pratoRec(r),false)}</div>
+ <div class="corpo"><div class="nums">${['kcal','proteína','carboidrato','gordura','fibra'].map((t,i)=>`<div><b>${nf(n[i])}${i?' g':''}</b>${t}</div>`).join('')}<div class="note" style="align-self:end">por porção</div></div>
+ <div><h3>Ingredientes</h3><div class="step" style="margin-top:12px"><button data-s="-1" aria-label="Menos porções">−</button><b>${S.por} ${S.por>1?'porções':'porção'}</b><button data-s="1" aria-label="Mais porções">+</button></div>
+ <ul>${r.ing.map(([i,g,m])=>`<li><b>${nf(g*k)} g</b> de ${F[i][1].charAt(0).toLowerCase()+F[i][1].slice(1)}${k==1?`<div class="note">${m}</div>`:''}</li>`).join('')}${r.ex.map(x=>`<li>${x.charAt(0).toUpperCase()+x.slice(1)}${k!=1&&/\d/.test(x)?` <span class="note">(para ${r.p} ${r.p>1?'porções':'porção'})</span>`:''}</li>`).join('')}</ul></div>
+ <div><h3>Modo de preparo</h3><ol>${r.pr.map(p=>`<li>${p}</li>`).join('')}</ol><p><b>Dica:</b> ${r.d}</p></div>
+ <div class="barra"><label>Refeição<select id="rref">${REFS.map(x=>`<option${x==r.r?' selected':''}>${x}</option>`).join('')}</select></label><button class="pri" id="radd">Pôr 1 porção no meu dia</button></div></div>`;
+ if(!$('dlg').open)$('dlg').showModal();
+ $('fecha').onclick=()=>$('dlg').close();
+ $('dlg').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{S.por=Math.max(1,Math.min(12,S.por+ +b.dataset.s));const y=$('dlg').scrollTop;abre(id);$('dlg').scrollTop=y;$('dlg').querySelector(`[data-s="${b.dataset.s}"]`).focus()});
+ $('radd').onclick=()=>{const ref=$('rref').value;S.ref=ref;poe({n:r.n,q:1,u:'porção',v:n.map(x=>+x.toFixed(2)),c:r.c,k:'c'},ref);$('dlg').close();$('dia').scrollIntoView()}}
+
+let calc=0;
+function metaCalc(){const s=$('sx').value,i=num($('id').value),p=num($('ps').value),h=num($('al').value);let t,m='';calc=0;
+ if(h>0&&h<3)t='Digite a altura em centímetros, por exemplo 168.';
+ else if(i>0&&i<18)t='Este cálculo é só para adultos. Para menores de 18 anos, procure um pediatra ou nutricionista.';
+ else if(!s||!(i>=18&&i<=100)||!(p>=30&&p<=300)||!(h>=120&&h<=230))t='Preencha sexo, idade, peso e altura para ver sua estimativa.';
+ else{const tmb=10*p+6.25*h-5*i+(s=='m'?5:-161),g=tmb*$('at').value,imc=p/(h/100)**2;let o=+$('ob').value;
+  if(o<1&&imc<18.5){o=1;m='Seu peso já está abaixo da faixa considerada saudável para a sua altura, então a estimativa é para manter. Vale conversar com um nutricionista.'}
+  calc=Math.round(Math.max(g*o,tmb,s=='m'?1500:1200)/10)*10;
+  $('res').innerHTML=`<div class="res">${nf(calc)} kcal</div><p style="margin:10px 0 16px">por dia. ${m||(o==1?'É perto do que seu corpo gasta.':`Seu corpo gasta perto de ${nf(Math.round(g/10)*10)} kcal.`)}</p><button class="pri" id="usa">Usar como minha meta</button>`;
+  $('usa').onclick=()=>meta(calc);return}
+ $('res').innerHTML=metaK()?`<div class="res">${nf(metaK())} kcal</div><p style="margin-top:10px">é a sua meta atual. ${t}</p>`:`<h3>${t}</h3>`}
+function meta(k){grava('m/meta',{kcal:k});aviso('Meta salva: '+nf(k)+' kcal por dia');metaCalc()}
+
+// Eventos
+$('cat').innerHTML='<option value="">Todos os grupos</option>'+['Meus alimentos',...new Set(FOODS.map(f=>f[2]))].map(c=>`<option>${c}</option>`).join('');
+$('busca').oninput=$('cat').onchange=lista;
+$('lista').onclick=e=>{const b=e.target.closest('[data-f]');if(!b)return;S.sel=b.dataset.f;for(const x of $('lista').querySelectorAll('[data-f]'))x.setAttribute('aria-pressed',x==b);medidas()};
+$('qt').oninput=previa;$('un').onchange=()=>{$('qt').value=$('un').value=='1'?100:1;previa()};
+$('add').onclick=()=>{const g=gramas();if(!g)return $('qt').focus();poe(item(acha(S.sel),g))};
+$('qt').onkeydown=e=>{if(e.key=='Enter')$('add').click()};
+$('fnovo').onsubmit=e=>{e.preventDefault();const v=['nk','np','nc','nf','ni'].map(i=>$(i).value.trim()?num($(i).value):0),n=$('nn').value.trim();
+ if(!n||!v.every(x=>x>=0&&x<=900)||v[1]+v[2]+v[3]>101)return aviso('Confira os números: os valores são por 100 g.');
+ const k='a/'+uid();grava(k,{f:[n,'Meus alimentos','',0,'#d98f5c','c',...v]});S.sel=k;$('fnovo').reset();$('novo').open=false;$('cat').value='';$('busca').value=n;lista();medidas();aviso(n+' cadastrado')};
+$('refs').onclick=e=>{const r=e.target.dataset.r;if(r){S.ref=r;tudo()}};
+$('ant').onclick=()=>{S.day=mais(S.day,-1);tudo()};$('prox').onclick=()=>{if(S.day<hoje())S.day=mais(S.day,1);tudo()};
+$('sem').onclick=e=>{const b=e.target.closest('[data-d]');if(b){S.day=b.dataset.d;tudo()}};
+$('itens').onclick=e=>{const l=e.target.closest('li');if(!e.target.closest('.x'))return;const k=l.dataset.k,v={...V[k]};grava(k,null);aviso(v.n+' saiu do prato',()=>grava(k,v))};
+$('itens').onchange=e=>{const k=e.target.closest('li').dataset.k,q=num(e.target.value);e.target.blur();if(lim(q,5000)&&V[k])grava(k,{...V[k],q});else{tudo();aviso('Use um número maior que zero.')}};
+$('itens').onkeydown=e=>{if(e.key=='Enter')e.target.blur()};$('itens').onfocusout=()=>setTimeout(tudo);
+$('filtros').onclick=e=>{const x=e.target.dataset.x;if(x){S.filtro=x;receitas()}};
+$('rec').onclick=e=>{const b=e.target.closest('[data-id]');if(b){S.por=0;abre(b.dataset.id)}};
+$('dlg').onclick=e=>{if(e.target==$('dlg'))$('dlg').close()};$('dlg').onclose=()=>{S.rid='';S.por=0};
+$('fmeta').oninput=metaCalc;
+$('smm').onclick=()=>{const k=num($('mm').value.replace('.',''));if(k>=1200&&k<=6000){meta(Math.round(k));$('mm').value=''}else aviso('Use um valor entre 1.200 e 6.000 kcal. Metas menores pedem acompanhamento profissional.')};
+
+const CP=['busca','cat','nn','nk','np','nc','nf','ni','sx','id','ps','al','at','ob','mm'];
+function inicia(d={}){
+ for(const k of['day','ref','sel','filtro','rid','por'])if(d.S?.[k])S[k]=d.S[k];
+ for(const i of CP)if(d.c?.[i])$(i).value=d.c[i];
+ if(d.novo)$('novo').open=true;
+ lista();medidas(d.qt,d.un);tudo();receitas();metaCalc();if(S.rid)abre(S.rid);liga()}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S:{...S},c:Object.fromEntries(CP.map(i=>[i,$(i).value])),qt:$('qt').value,un:$('un').value,novo:$('novo').open}));
+if(hot?.ready)hot.ready(inicia);else inicia(hot?.data??{});
+}
+</script></body></html>
