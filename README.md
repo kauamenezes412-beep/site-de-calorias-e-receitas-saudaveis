@@ -2,7 +2,11 @@
 
 **Prato na medida**: calculadora de calorias com diário, tabela de 559 alimentos, 47 receitas com foto e leitura do prato por foto com IA.
 
-O site é o arquivo `index.html` mais a pasta `fotos/`. Os dois precisam ficar juntos.
+O site é o arquivo `index.html` mais as pastas `fotos/` e `receitas/`. Precisam ficar juntos.
+
+## Páginas para o Google
+
+A pasta `receitas/` e o `sitemap.xml` são gerados a partir do `index.html`. Não edite à mão: depois de mudar receitas, alimentos ou fotos, rode `node gera-paginas.mjs`. O endereço público do site fica na constante `BASE`, no começo desse arquivo.
 
 ## Fontes
 
